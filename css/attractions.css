@@ -108,7 +108,7 @@ h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.0
   cursor: pointer;
 }
 .quantity-step:hover { background: #dfe8d8; }
-.quantity-step:disabled { color: #9aa69f; cursor: not-allowed; }
+.quantity-step:disabled { color: var(--forest-soft); cursor: not-allowed; }
 .resource-quantity {
   width: 100%;
   min-height: 2.75rem;

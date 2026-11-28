@@ -86,7 +86,11 @@
     var statusRow = document.createElement("div");
     statusRow.className = "booking-card-status";
     statusRow.append(
-      textElement("span", "booking-status", STATUS_LABELS[booking.status] || booking.status),
+      textElement(
+        "span",
+        "booking-status booking-status--" + booking.status.toLowerCase(),
+        STATUS_LABELS[booking.status] || booking.status
+      ),
       textElement("span", "booking-reference", "Nr. " + booking.id)
     );
 

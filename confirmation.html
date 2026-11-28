@@ -49,7 +49,10 @@
     <section id="login-required" class="notice-panel" hidden aria-labelledby="login-required-title">
       <h2 id="login-required-title">Prisijunkite prie paskyros</h2>
       <p>Rezervacija bus susieta su jūsų paskyra. Prisijunkite, kad galėtumėte ją pateikti.</p>
-      <a id="login-required-link" class="btn btn-primary" href="login.html?returnTo=confirmation.html">Prisijungti <span aria-hidden="true">→</span></a>
+      <div class="login-required-actions">
+        <a id="login-required-link" class="btn btn-primary" href="login.html">Prisijungti <span aria-hidden="true">→</span></a>
+        <a id="register-required-link" class="btn btn-soft" href="register.html" hidden>Neturite paskyros? Registruotis</a>
+      </div>
     </section>
 
     <section id="confirmation-content" hidden aria-label="Rezervacijos informacija">
@@ -122,7 +125,7 @@
   <noscript><p class="container noscript">Šiam puslapiui reikalingas „JavaScript“, kad būtų galima peržiūrėti rezervaciją.</p></noscript>
   <script src="js/bookingApi.js?v=20261128-2"></script>
   <script src="js/resourceSelections.js?v=20261128-2"></script>
-  <script src="js/confirmation.js?v=20261128-2"></script>
+  <script src="js/confirmation.js?v=20261128-5"></script>
   <script src="js/auth-nav.js?v=20261128-3"></script>
 </body>
 </html>

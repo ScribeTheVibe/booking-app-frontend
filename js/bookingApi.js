@@ -46,6 +46,12 @@
     getResources: function () {
       return request("/api/resources");
     },
+    createAdminResource: function (resourceRequest) {
+      return request("/api/admin/resources", {
+        method: "POST",
+        body: JSON.stringify(resourceRequest)
+      });
+    },
     getAvailability: function (availabilityRequest) {
       return request("/api/bookings/availability", {
         method: "POST",

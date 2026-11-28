@@ -1,0 +1,115 @@
+.admin-resources-main {
+  max-width: 62rem;
+}
+
+.admin-resource-panel {
+  display: grid;
+  gap: var(--space-5);
+  padding: clamp(1.25rem, 4vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-resource-intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.admin-resource-intro h2 {
+  margin: 0;
+}
+
+.admin-resource-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin-resource-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.admin-resource-field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.admin-resource-field--wide {
+  grid-column: 1 / -1;
+}
+
+.admin-resource-field label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.admin-resource-field label span,
+.admin-resource-field small {
+  color: var(--forest-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.admin-resource-field input,
+.admin-resource-field select,
+.admin-resource-field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 var(--space-3);
+  color: var(--forest);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.admin-resource-field textarea {
+  min-height: 7rem;
+  padding-block: var(--space-3);
+  resize: vertical;
+}
+
+.admin-resource-field input:focus,
+.admin-resource-field select:focus,
+.admin-resource-field textarea:focus {
+  outline: 0;
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(23, 61, 51, 0.12);
+}
+
+.admin-resource-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.admin-resource-status[data-state="success"] {
+  color: var(--forest);
+}
+
+.admin-resource-status[data-state="error"] {
+  color: #a33d2e;
+}
+
+@media (max-width: 40em) {
+  .admin-resource-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-resource-field--wide {
+    grid-column: auto;
+  }
+
+  .admin-resource-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-resource-actions .btn {
+    width: 100%;
+  }
+}

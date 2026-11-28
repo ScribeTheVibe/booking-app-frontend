@@ -46,10 +46,30 @@ function saveAuthToken(token, remember) {
   window.dispatchEvent(new Event("dideles-akys-auth-changed"));
 }
 
+function isAllowedReturnTo(returnTo) {
+  return returnTo === "confirmation.html" ||
+    returnTo === "admin-profile.html" ||
+    returnTo === "admin-resources.html" ||
+    /^confirmation\.html\?bookingId=[1-9]\d*$/.test(returnTo || "");
+}
+
+const authReturnTo = new URLSearchParams(window.location.search).get("returnTo");
+if (isAllowedReturnTo(authReturnTo)) {
+  document.querySelectorAll('a[href="register.html"]').forEach((link) => {
+    link.href = "register.html?returnTo=" + encodeURIComponent(authReturnTo);
+  });
+  document.querySelectorAll('a[href="login.html"]').forEach((link) => {
+    link.href = "login.html?returnTo=" + encodeURIComponent(authReturnTo);
+  });
+}
+
 const loginForm = document.getElementById("login-form");
 if (loginForm) {
   const feedback = document.getElementById("login-feedback");
   const submitButton = loginForm.querySelector('button[type="submit"]');
+  if (new URLSearchParams(window.location.search).get("registered") === "1") {
+    setFeedback(feedback, "Paskyra sukurta. Prisijunkite, kad galėtumėte tęsti.", "success");
+  }
 
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -77,14 +97,10 @@ if (loginForm) {
 
       saveAuthToken(result.accessToken, document.getElementById("login-remember").checked);
       const returnTo = new URLSearchParams(window.location.search).get("returnTo");
-      const allowedReturnTo = returnTo === "gear.html" ||
-        returnTo === "confirmation.html" ||
-        returnTo === "admin-profile.html" ||
-        /^confirmation\.html\?bookingId=[1-9]\d*$/.test(returnTo || "");
       const defaultProfile = window.bookingAuth.isAdmin(result.accessToken)
         ? "admin-profile.html"
         : "profile.html";
-      window.location.href = allowedReturnTo ? returnTo : defaultProfile;
+      window.location.href = isAllowedReturnTo(returnTo) ? returnTo : defaultProfile;
     } catch (error) {
       setFeedback(
         feedback,
@@ -142,9 +158,10 @@ if (registerForm) {
         throw new Error(await getErrorMessage(response));
       }
 
-      setFeedback(feedback, "Paskyra sukurta. Dabar galite prisijungti.", "success");
-      registerForm.reset();
-      firstName.focus();
+      const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+      const loginParams = new URLSearchParams({ registered: "1" });
+      if (isAllowedReturnTo(returnTo)) loginParams.set("returnTo", returnTo);
+      window.location.replace("login.html?" + loginParams.toString());
     } catch (error) {
       setFeedback(
         feedback,

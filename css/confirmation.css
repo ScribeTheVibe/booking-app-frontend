@@ -67,6 +67,7 @@
 .policy h2 { margin: 0 0 var(--space-2); font-size: 1.0625rem; }
 .policy p { color: var(--forest-soft); }
 .confirm-controls { display: grid; gap: var(--space-4); }
+.login-required-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
 .terms-row { display: flex; align-items: flex-start; gap: var(--space-3); font-size: .875rem; color: var(--forest-soft); }
 .terms-row input { flex: 0 0 auto; width: 1.125rem; height: 1.125rem; margin: .2rem 0 0; accent-color: var(--forest); }
 .terms-row a { color: var(--forest); text-decoration: underline; text-decoration-color: var(--coral); text-underline-offset: 3px; }
@@ -91,6 +92,11 @@
 .success-panel h2 { color: var(--forest); }
 .success-panel p:last-child { color: var(--forest-soft); }
 .success-panel strong { color: var(--forest); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 39.99em) {
+  .login-required-actions { flex-direction: column; }
+  .login-required-actions .btn { width: 100%; }
+}
 
 @media (min-width: 40em) {
   .confirmation-layout .panel { padding: var(--space-5); }

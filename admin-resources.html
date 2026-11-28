@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Naujas išteklius – Didelės akys kalnų kurortas</title>
+  <meta name="description" content="Sukurkite naują bilietą arba įrangos išteklių.">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/admin-resources.css?v=20261128-1">
+</head>
+<body>
+  <a class="skip-link" href="#main">Pereiti prie turinio</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" aria-label="Didelės akys kalnų kurortas, pradžia">
+        <span class="brand-name">Didelės akys</span>
+        <span class="brand-sub">Kalnų kurortas</span>
+      </a>
+      <nav class="site-nav" aria-label="Administratoriaus paskyra">
+        <a class="nav-link" href="admin-profile.html">Rezervacijos</a>
+        <button class="btn btn-soft" id="logout-button" type="button">Atsijungti</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container profile-main admin-resources-main">
+    <section class="profile-heading" aria-labelledby="admin-resource-title">
+      <div class="profile-avatar" aria-hidden="true">A</div>
+      <div>
+        <p class="eyebrow">Administravimas</p>
+        <h1 id="admin-resource-title">Naujas išteklius</h1>
+      </div>
+    </section>
+
+    <section class="admin-resource-panel" aria-labelledby="create-resource-title">
+      <div class="admin-resource-intro">
+        <p class="eyebrow">Bilietai ir įranga</p>
+        <h2 id="create-resource-title">Sukurti išteklių</h2>
+        <p class="muted">Užpildykite informaciją, kuri bus rodoma klientams rezervacijos metu.</p>
+      </div>
+
+      <form id="admin-resource-form" class="admin-resource-form">
+        <div class="admin-resource-fields">
+          <div class="admin-resource-field admin-resource-field--wide">
+            <label for="resource-name">Pavadinimas</label>
+            <input id="resource-name" name="name" type="text" maxlength="100" autocomplete="off" required>
+          </div>
+
+          <div class="admin-resource-field admin-resource-field--wide">
+            <label for="resource-description">Aprašymas <span>(neprivaloma)</span></label>
+            <textarea id="resource-description" name="description" rows="4" maxlength="2000"></textarea>
+          </div>
+
+          <div class="admin-resource-field">
+            <label for="resource-type">Tipas</label>
+            <select id="resource-type" name="type" required>
+              <option value="TICKET">Bilietas</option>
+              <option value="GEAR">Įranga</option>
+            </select>
+          </div>
+
+          <div class="admin-resource-field">
+            <label for="resource-price">Kaina už vienetą (€)</label>
+            <input id="resource-price" name="unitPrice" type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" required>
+          </div>
+
+          <div class="admin-resource-field">
+            <label for="resource-capacity">Bendras kiekis</label>
+            <input id="resource-capacity" name="totalCapacity" type="number" min="0" max="100000" step="1" aria-describedby="resource-capacity-help" required>
+            <small id="resource-capacity-help">Galima nurodyti nuo 0 iki 100 000 vienetų.</small>
+          </div>
+        </div>
+
+        <p id="admin-resource-status" class="profile-status admin-resource-status" role="status" aria-live="polite"></p>
+
+        <div class="admin-resource-actions">
+          <a class="btn btn-soft" href="admin-profile.html">Grįžti į rezervacijas</a>
+          <button class="btn btn-primary" type="submit">Sukurti išteklių</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand"><p class="brand-name">Didelės akys</p></div>
+      <nav class="footer-nav" aria-label="Apatinė naršymo juosta">
+        <a href="mailto:info@didelesakys.lt">Kontaktai</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="footer-legal"><p>© 2026 Didelės akys kalnų kurortas</p></div>
+    </div>
+  </footer>
+
+  <script src="js/bookingApi.js?v=20261128-6"></script>
+  <script src="js/auth-nav.js?v=20261128-3"></script>
+  <script src="js/admin-resources.js?v=20261128-1"></script>
+</body>
+</html>

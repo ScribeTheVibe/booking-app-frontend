@@ -8,7 +8,7 @@
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 .btn:disabled { cursor: not-allowed; transform: none; }
-.summary .btn:disabled { background: rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.65); box-shadow: none; }
+.summary .btn:disabled { background: #dfe3dc; color: var(--forest); box-shadow: none; }
 .stack .summary { grid-area: auto; }   /* attractions.css names this grid area; here it would create a stray column */
 .steps a:hover { text-decoration: underline; }
 .noscript { margin-block: var(--space-4); padding: var(--space-4); background: #fff4ed; border: 1px solid #e4b09c; border-radius: var(--radius); }
@@ -88,7 +88,7 @@
 .stepper input::-webkit-outer-spin-button,
 .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-.stepper button:disabled { color: #9aa69f; cursor: not-allowed; }
+.stepper button:disabled { color: var(--forest-soft); cursor: not-allowed; }
 .stepper button:focus-visible { position: relative; z-index: 1; }
 
 /* ---------- Calendar ---------- */
@@ -98,7 +98,7 @@
 .cal-nav .btn { width: 2.75rem; padding: 0; font-size: 1.25rem; }
 
 .cal-dow,
-.cal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.cal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .cal-dow { margin-top: var(--space-4); }
 .cal-dow span { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--forest-soft); }
 .cal-grid { margin: var(--space-2) 0 0; padding: 0; border: 0; }
@@ -127,9 +127,9 @@
 .day:has(input:checked) { background: var(--forest); border-color: var(--forest); color: #fff; }
 .day:has(input:checked) .day-sub { color: #c9d6d0; }
 
-.day.is-closed { background: #f1f2ee; color: #8c9a94; cursor: default; }
+.day.is-closed { background: #f1f2ee; color: var(--forest-soft); cursor: default; }
 .day.is-closed:hover { border-color: transparent; }
-.day.is-closed .day-sub { color: #8c9a94; }
+.day.is-closed .day-sub { color: var(--forest-soft); }
 .day.is-empty { visibility: hidden; }
 
 /* ---------- Sessions ---------- */

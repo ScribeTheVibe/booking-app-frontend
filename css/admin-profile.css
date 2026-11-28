@@ -7,22 +7,6 @@
   text-decoration: none;
 }
 
-.admin-booking-card .booking-status--pending::before {
-  background: #d49b2f;
-}
-
-.admin-booking-card .booking-status--rejected::before {
-  background: #c85e51;
-}
-
-.admin-booking-card .booking-status--dropped::before {
-  background: #87918c;
-}
-
-.admin-booking-card .booking-status--completed::before {
-  background: #5689a8;
-}
-
 .admin-calendar {
   display: grid;
   gap: var(--space-3);
@@ -223,14 +207,6 @@
   display: block;
   color: var(--forest-soft);
   font-size: 0.875rem;
-}
-
-.admin-booking-detail .booking-meta > div {
-  min-width: 0;
-}
-
-.admin-booking-detail .booking-meta dd {
-  overflow-wrap: anywhere;
 }
 
 .admin-booking-detail .booking-total {

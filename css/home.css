@@ -2,7 +2,7 @@
    Didelės akys – home page
    Styled to match attractions.css (same tokens, buttons, cards, footer).
    Mobile-first. Breakpoints: 640px, 860px
-   Works with script.js (.site-header, .nav-toggle, #site-nav, .is-open, .is-scrolled, .js)
+   Uses the shared site header and authentication navigation.
    ========================================================== */
 
 /* ---------- Hero ---------- */
@@ -121,6 +121,36 @@
 .good h2 { margin-top: var(--space-3); }
 .good h3 { font-size: 1.0625rem; margin-bottom: var(--space-2); }
 .good .muted { max-width: 34rem; }
+
+@media (max-width: 860px) {
+  .home-header .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand login"
+      "reserve reserve";
+    gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+  }
+
+  .home-header .brand { grid-area: brand; }
+  .home-header .site-nav { display: contents; }
+  .home-header .site-nav [data-auth-login],
+  .home-header .site-nav [data-auth-profile] {
+    grid-area: login;
+    justify-self: end;
+    min-height: 2.75rem;
+    padding-block: 0;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-weight: 600;
+  }
+  .home-header .site-nav > .btn {
+    grid-area: reserve;
+    width: 100%;
+  }
+}
 
 /* ==========================================================
    ≥ 640px – tablets

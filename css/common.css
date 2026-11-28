@@ -148,7 +148,7 @@ h3 {
 .btn-soft:hover { background: #dfe8d8; }
 .btn-lg { min-height: 3rem; }
 .btn-wide { width: 100%; }
-.btn:disabled { cursor: not-allowed; background: #b8c1bc; color: #eef1ef; box-shadow: none; transform: none; }
+.btn:disabled { cursor: not-allowed; background: #dfe3dc; color: var(--forest); box-shadow: none; transform: none; }
 
 .site-header,
 .auth-header {
@@ -203,32 +203,6 @@ h3 {
   color: var(--forest);
 }
 .nav-link:hover { background: rgba(23, 61, 51, 0.06); }
-.nav-hide-sm { display: none; }
-
-.nav-toggle {
-  display: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  background: var(--sage);
-  border: 0;
-  border-radius: var(--radius);
-  cursor: pointer;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-.nav-toggle span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  background: var(--forest);
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--forest); color: #fff; }
@@ -263,37 +237,14 @@ h3 {
 
 .site-footer a:hover { text-decoration: underline; }
 
-/* ---------- Mobile nav ---------- */
-@media (max-width: 860px) {
-  .js .nav-toggle { display: flex; }
-  .js .site-nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-  }
-  .js .site-nav.is-open { display: flex; }
-  .js .site-nav .nav-link { padding: var(--space-3); }
-}
-
 @media (max-width: 479px) {
-  html:not(.js) .header-inner { flex-wrap: wrap; }
+  .header-inner { flex-wrap: wrap; }
 }
 
 /* ---------- ≥ 640px ---------- */
 @media (min-width: 40em) {
   :root { --gutter: 2rem; }
   .brand-sub { display: inline; }
-  .nav-hide-sm { display: inline-flex; }
 
   .footer-inner { grid-template-columns: 1fr auto; align-items: center; }
   .footer-nav { justify-content: flex-end; }

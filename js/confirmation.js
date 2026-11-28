@@ -22,6 +22,7 @@
   var missingPanel = document.getElementById("draft-missing");
   var loginRequired = document.getElementById("login-required");
   var loginRequiredLink = document.getElementById("login-required-link");
+  var registerRequiredLink = document.getElementById("register-required-link");
   var feedback = document.getElementById("feedback");
   var terms = document.getElementById("terms-accepted");
   var confirmButton = document.getElementById("confirm-button");
@@ -52,8 +53,14 @@
       date.getDate() === parts[2];
   }
 
+  function isWeekendDate(value) {
+    if (!isValidDate(value)) return false;
+    var date = new Date(value + "T00:00:00");
+    return date.getDay() === 6 || date.getDay() === 0;
+  }
+
   function isValidDraft(value) {
-    return value && isValidDate(value.date) &&
+    return value && isWeekendDate(value.date) &&
       Object.prototype.hasOwnProperty.call(SESSION_DETAILS, value.session) &&
       Number.isSafeInteger(value.numberOfPeople) && value.numberOfPeople > 0 &&
       Array.isArray(value.items) && value.items.length > 0 &&
@@ -180,8 +187,21 @@
   }
 
   function loginUrl() {
-    var returnTo = bookingId ? "confirmation.html?bookingId=" + bookingId : "confirmation.html";
-    return "login.html?returnTo=" + encodeURIComponent(returnTo);
+    if (bookingId) {
+      return "login.html?returnTo=" +
+        encodeURIComponent("confirmation.html?bookingId=" + bookingId);
+    }
+    return "login.html?returnTo=" + encodeURIComponent("confirmation.html");
+  }
+
+  function requireLogin(allowRegistration) {
+    loginRequiredLink.href = loginUrl();
+    registerRequiredLink.hidden = !allowRegistration;
+    loginRequired.hidden = false;
+    if (allowRegistration) {
+      registerRequiredLink.href =
+        "register.html?returnTo=" + encodeURIComponent("confirmation.html");
+    }
   }
 
   function updateConfirmButton() {
@@ -191,8 +211,8 @@
   async function submitBooking() {
     if (bookingInFlight || !terms.checked || !isValidDraft(draft)) return;
     if (!api.getToken()) {
-      loginRequiredLink.href = loginUrl();
-      loginRequired.hidden = false;
+      controls.hidden = true;
+      requireLogin(true);
       loginRequired.scrollIntoView({ block: "nearest" });
       return;
     }
@@ -218,8 +238,8 @@
       renderBooking(booking);
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
-        loginRequiredLink.href = loginUrl();
-        loginRequired.hidden = false;
+        controls.hidden = true;
+        requireLogin(true);
         setFeedback("Prisijunkite iš naujo, kad galėtumėte pateikti rezervaciją.");
       } else if (error.status === 409) {
         setFeedback("Pasirinktos vietos ką tik užimtos. Grįžkite į datų pasirinkimą ir patikrinkite prieinamumą iš naujo.");
@@ -239,8 +259,7 @@
       return;
     }
     if (!api.getToken()) {
-      loginRequiredLink.href = loginUrl();
-      loginRequired.hidden = false;
+      requireLogin(false);
       return;
     }
 
@@ -258,8 +277,7 @@
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         content.hidden = true;
-        loginRequiredLink.href = loginUrl();
-        loginRequired.hidden = false;
+        requireLogin(false);
       } else {
         setFeedback("Nepavyko įkelti rezervacijos: " + error.message);
       }
@@ -271,7 +289,12 @@
   } else if (isValidDraft(draft)) {
     content.hidden = false;
     renderDraft(draft);
-    updateConfirmButton();
+    if (api.getToken()) {
+      updateConfirmButton();
+    } else {
+      controls.hidden = true;
+      requireLogin(true);
+    }
   } else {
     missingPanel.hidden = false;
   }

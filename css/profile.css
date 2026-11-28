@@ -30,6 +30,7 @@
 
 .profile-email {
   color: var(--forest-soft);
+  overflow-wrap: anywhere;
 }
 
 .profile-bookings {
@@ -99,6 +100,11 @@
   background: #55a476;
 }
 
+.booking-status--pending::before { background: #d49b2f; }
+.booking-status--rejected::before { background: #c85e51; }
+.booking-status--dropped::before { background: #87918c; }
+.booking-status--completed::before { background: #5689a8; }
+
 .booking-reference {
   color: var(--forest-soft);
   font-size: 0.8125rem;
@@ -128,6 +134,10 @@
   gap: var(--space-1);
 }
 
+.booking-meta > div {
+  min-width: 0;
+}
+
 .booking-meta dt {
   color: var(--forest-soft);
   font-size: 0.8125rem;
@@ -136,6 +146,7 @@
 .booking-meta dd {
   margin: 0;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .booking-equipment {

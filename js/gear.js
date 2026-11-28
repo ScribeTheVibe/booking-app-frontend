@@ -22,10 +22,11 @@
   }
 
   var savedSelection = readSavedSelection();
+  var savedDate = isWeekendDate(savedSelection.date) ? savedSelection.date : null;
   var state = {
-    date: savedSelection.date || null,
-    view: savedSelection.date
-      ? new Date(Number(savedSelection.date.slice(0, 4)), Number(savedSelection.date.slice(5, 7)) - 1, 1)
+    date: savedDate,
+    view: savedDate
+      ? new Date(Number(savedDate.slice(0, 4)), Number(savedDate.slice(5, 7)) - 1, 1)
       : new Date(minView),
     slotId: savedSelection.slotId || "",
     availability: [],
@@ -68,6 +69,11 @@
   function formatDate(date) { return cap(fmtWeekday.format(date)) + ", " + fmtDate.format(date); }
   function sameMonth(left, right) {
     return left.getFullYear() === right.getFullYear() && left.getMonth() === right.getMonth();
+  }
+  function isWeekendDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    var date = new Date(value + "T00:00:00");
+    return iso(date) === value && (date.getDay() === 6 || date.getDay() === 0);
   }
 
   function rangeForView() {
@@ -423,22 +429,22 @@
     for (var day = 1; day <= count; day++) {
       var date = new Date(year, month, day);
       var weekday = date.getDay();
-      if (weekday !== 5 && weekday !== 6 && weekday !== 0) continue;
-      var key = day - ((weekday + 2) % 7);
+      if (weekday !== 6 && weekday !== 0) continue;
+      var key = day - (weekday === 0 ? 1 : 0);
       if (!byWeek[key]) {
-        byWeek[key] = { fri: null, sat: null, sun: null };
+        byWeek[key] = { sat: null, sun: null };
         rows.push(byWeek[key]);
       }
-      byWeek[key][weekday === 5 ? "fri" : weekday === 6 ? "sat" : "sun"] = date;
+      byWeek[key][weekday === 6 ? "sat" : "sun"] = date;
     }
 
     grid.innerHTML = "";
     var legend = document.createElement("legend");
     legend.className = "sr-only";
-    legend.textContent = "Penktadienio, šeštadienio ir sekmadienio datos";
+    legend.textContent = "Šeštadienio ir sekmadienio datos";
     grid.appendChild(legend);
     rows.forEach(function (row) {
-      grid.append(dayCell(row.fri), dayCell(row.sat), dayCell(row.sun));
+      grid.append(dayCell(row.sat), dayCell(row.sun));
     });
 
     title.textContent = cap(fmtMonth.format(state.view));
@@ -603,7 +609,7 @@
         quantity: quantity
       };
     });
-    var selectedAvailability = checkedSlot && state.date
+    var selectedAvailability = checkedSlot && isWeekendDate(state.date)
       ? availabilityForDate(state.date).find(function (entry) {
         return entry.session === checkedSlot.dataset.apiSession && entry.available;
       })
@@ -628,13 +634,16 @@
     var equipment = readEquipment();
     var availabilityItems = buildAvailabilityItems();
     var selectedSlot = document.querySelector('#sessions input[name="session"]:checked');
-    var selectedAvailability = selectedSlot && state.date
+    var openDate = isWeekendDate(state.date);
+    var selectedAvailability = selectedSlot && openDate
       ? availabilityForDate(state.date).find(function (entry) {
         return entry.session === selectedSlot.dataset.apiSession && entry.available;
       })
       : null;
     state.slotId = selectedSlot ? selectedSlot.value : "";
-    var date = state.date ? new Date(Number(state.date.slice(0, 4)), Number(state.date.slice(5, 7)) - 1, Number(state.date.slice(8, 10))) : null;
+    var date = openDate
+      ? new Date(Number(state.date.slice(0, 4)), Number(state.date.slice(5, 7)) - 1, Number(state.date.slice(8, 10)))
+      : null;
     var partySize = availabilityItems.ticketCount;
 
     timeSub.textContent = date
@@ -657,7 +666,7 @@
     });
 
     var invalidQuantity = gearList.querySelector('[aria-invalid="true"]');
-    submit.disabled = !(date && selectedSlot && selectedAvailability && partySize > 0 &&
+    submit.disabled = !(openDate && date && selectedSlot && selectedAvailability && partySize > 0 &&
       !state.loading && !invalidQuantity);
   }
 
