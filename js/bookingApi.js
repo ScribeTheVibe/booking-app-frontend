@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var baseUrl = "http://localhost:8080";
+  var baseUrl = "https://dideles-akys.onrender.com";
 
   function getToken() {
     return localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
