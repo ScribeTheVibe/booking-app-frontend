@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administratoriaus profilis – Didelės akys kalnų kurortas</title>
+  <meta name="description" content="Peržiūrėkite visas kurorto rezervacijas.">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/admin-profile.css?v=20261128-6">
+</head>
+<body>
+  <a class="skip-link" href="#main">Pereiti prie turinio</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Didelės akys kalnų kurortas, pradžia">
+        <span class="brand-name">Didelės akys</span>
+        <span class="brand-sub">Kalnų kurortas</span>
+      </a>
+      <nav class="site-nav" aria-label="Administratoriaus paskyra">
+        <button class="btn btn-soft" id="logout-button" type="button">Atsijungti</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container profile-main">
+    <section class="profile-heading" aria-labelledby="admin-title">
+      <div class="profile-avatar" aria-hidden="true">A</div>
+      <div>
+        <p class="eyebrow">Administratoriaus profilis</p>
+        <h1 id="admin-title">Visos rezervacijos</h1>
+      </div>
+    </section>
+
+    <section class="profile-bookings" aria-labelledby="bookings-title">
+      <div class="profile-section-head">
+        <div>
+          <p class="eyebrow">Administravimas</p>
+          <h2 id="bookings-title">Rezervacijų kalendorius</h2>
+        </div>
+        <p id="admin-booking-count" class="admin-booking-count"></p>
+      </div>
+
+      <p id="admin-profile-status" class="profile-status" role="status" aria-live="polite"></p>
+
+      <section class="admin-calendar" aria-labelledby="calendar-month">
+        <div class="admin-calendar-controls">
+          <button id="calendar-prev" class="btn btn-soft" type="button" aria-label="Ankstesnis mėnuo">‹</button>
+          <h3 id="calendar-month" aria-live="polite"></h3>
+          <button id="calendar-next" class="btn btn-soft" type="button" aria-label="Kitas mėnuo">›</button>
+        </div>
+        <div class="admin-calendar-weekdays" aria-hidden="true">
+          <abbr title="Pirmadienis">Pr</abbr>
+          <abbr title="Antradienis">An</abbr>
+          <abbr title="Trečiadienis">Tr</abbr>
+          <abbr title="Ketvirtadienis">Kt</abbr>
+          <abbr title="Penktadienis">Pn</abbr>
+          <abbr title="Šeštadienis">Št</abbr>
+          <abbr title="Sekmadienis">Sk</abbr>
+        </div>
+        <div id="admin-calendar-grid" class="admin-calendar-grid" role="group" aria-labelledby="calendar-month"></div>
+        <p class="admin-calendar-legend"><span aria-hidden="true"></span> Pažymėtos dienos turi rezervacijų. Pasirinkite dieną, kad jas peržiūrėtumėte.</p>
+      </section>
+
+      <section class="admin-day-bookings" aria-labelledby="admin-day-title">
+        <div class="profile-section-head">
+          <div>
+            <p class="eyebrow">Pasirinkta diena</p>
+            <h2 id="admin-day-title">Pasirinkite pažymėtą dieną</h2>
+          </div>
+          <p id="admin-day-count" class="admin-booking-count"></p>
+        </div>
+        <div id="admin-bookings-list" class="bookings-list" aria-live="polite"></div>
+        <section id="admin-booking-detail" class="admin-booking-detail" hidden aria-labelledby="admin-booking-detail-title">
+          <div class="admin-detail-heading">
+            <div>
+              <p class="eyebrow">Rezervacijos informacija</p>
+              <h2 id="admin-booking-detail-title" tabindex="-1"></h2>
+            </div>
+            <button id="close-booking-detail" class="btn btn-soft" type="button">Uždaryti</button>
+          </div>
+          <p id="admin-booking-detail-status" class="profile-status" role="status" aria-live="polite"></p>
+          <dl id="admin-booking-detail-meta" class="booking-meta"></dl>
+          <button id="admin-booking-user-button" class="btn btn-soft" type="button" hidden>Peržiūrėti naudotoją</button>
+          <section id="admin-booking-user" class="admin-booking-user" hidden aria-labelledby="admin-booking-user-title">
+            <h3 id="admin-booking-user-title" tabindex="-1">Naudotojo informacija</h3>
+            <p id="admin-booking-user-status" class="profile-status" role="status" aria-live="polite"></p>
+            <dl id="admin-booking-user-meta" class="booking-meta"></dl>
+          </section>
+          <div class="admin-detail-items">
+            <h3>Ištekliai</h3>
+            <ul id="admin-booking-detail-items"></ul>
+          </div>
+          <p id="admin-booking-detail-total" class="booking-total"></p>
+        </section>
+      </section>
+
+      <section id="admin-bookings-empty" class="profile-empty" hidden>
+        <p class="eyebrow">Kol kas tuščia</p>
+        <h3>Rezervacijų dar nėra</h3>
+        <p>Visos naujos rezervacijos bus rodomos šiame sąraše.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand"><p class="brand-name">Didelės akys</p></div>
+      <nav class="footer-nav" aria-label="Apatinė naršymo juosta">
+        <a href="mailto:info@didelesakys.lt">Kontaktai</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="footer-legal"><p>© 2026 Didelės akys kalnų kurortas</p></div>
+    </div>
+  </footer>
+
+  <script src="js/bookingApi.js?v=20261128-5"></script>
+  <script src="js/auth-nav.js?v=20261128-3"></script>
+  <script src="js/admin-profile.js?v=20261128-6"></script>
+</body>
+</html>

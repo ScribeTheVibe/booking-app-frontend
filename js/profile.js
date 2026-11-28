@@ -22,6 +22,11 @@
     FULL_DAY: { label: "Visa diena", start: "09:00", end: "17:00" }
   };
 
+  if (api.getToken() && window.bookingAuth.isAdmin()) {
+    window.location.replace("admin-profile.html");
+    return;
+  }
+
   function formatMoney(amount) {
     return new Intl.NumberFormat("lt-LT", {
       style: "currency",

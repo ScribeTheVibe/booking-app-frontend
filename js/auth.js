@@ -79,8 +79,12 @@ if (loginForm) {
       const returnTo = new URLSearchParams(window.location.search).get("returnTo");
       const allowedReturnTo = returnTo === "gear.html" ||
         returnTo === "confirmation.html" ||
+        returnTo === "admin-profile.html" ||
         /^confirmation\.html\?bookingId=[1-9]\d*$/.test(returnTo || "");
-      window.location.href = allowedReturnTo ? returnTo : "profile.html";
+      const defaultProfile = window.bookingAuth.isAdmin(result.accessToken)
+        ? "admin-profile.html"
+        : "profile.html";
+      window.location.href = allowedReturnTo ? returnTo : defaultProfile;
     } catch (error) {
       setFeedback(
         feedback,

@@ -61,6 +61,15 @@
     getBookings: function () {
       return request("/api/bookings");
     },
+    getAdminBookings: function () {
+      return request("/api/admin/bookings");
+    },
+    getAdminBooking: function (bookingId) {
+      return request("/api/admin/bookings/" + encodeURIComponent(bookingId));
+    },
+    getAdminUser: function (userId) {
+      return request("/api/admin/users/" + encodeURIComponent(userId));
+    },
     getBooking: function (bookingId) {
       return request("/api/bookings/" + encodeURIComponent(bookingId));
     },
