@@ -1,94 +1,3 @@
-:root {
-  --bg: #f8f8f5;
-  --surface: #ffffff;
-  --forest: #173d33;
-  --forest-soft: #5c6f68;
-  --sage: #ebf0e6;
-  --line: #dfe3dc;
-  --coral: #e57b5f;
-  --coral-dark: #d4684b;
-  --shadow-md: 0 2px 4px rgba(23, 61, 51, 0.06), 0 16px 36px rgba(23, 61, 51, 0.12);
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --gutter: 1rem;
-  --container: 82rem;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html {
-  -webkit-text-size-adjust: 100%;
-  scrollbar-gutter: stable;
-}
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: var(--font);
-  line-height: 1.5;
-  color: var(--forest);
-  background: linear-gradient(180deg, #eaf0e5 0, var(--bg) 22rem) no-repeat, var(--bg);
-  -webkit-font-smoothing: antialiased;
-}
-a { color: inherit; text-decoration: none; }
-img { display: block; max-width: 100%; }
-button, input { font: inherit; }
-:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
-
-.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
-.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .5rem 1rem; background: var(--forest); color: #fff; border-radius: 6px; }
-.skip-link:focus { top: .5rem; }
-
-/* ---------- Header (identical on every page) ---------- */
-.site-header,
-.auth-header {
-  z-index: 20;
-  background: rgba(248, 248, 245, 0.94);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(23, 61, 51, 0.1);
-}
-
-.header-inner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 4.5rem;
-}
-.brand { display: flex; align-items: baseline; gap: var(--space-3, .75rem); }
-.brand-name {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  line-height: 1;
-}
-.brand-sub {
-  display: none;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--forest-soft);
-}
-.site-nav,
-.auth-nav {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--forest);
-}
-.nav-link:hover { background: rgba(23, 61, 51, .06); }
-
 .auth-shell {
   width: calc(100% - 2rem);
   max-width: 72rem;
@@ -135,11 +44,11 @@ h1 { margin: 0; max-width: 28rem; font-size: clamp(1.875rem, 5vw, 3rem); line-he
 .check-row { display: flex; align-items: flex-start; gap: .625rem; color: var(--forest-soft); font-size: .875rem; }
 .check-row input { width: 1.125rem; height: 1.125rem; margin: .15rem 0 0; accent-color: var(--forest); }
 .form-error { min-height: 1.25rem; margin: 0; color: #a33d2e; font-size: .8125rem; }
+.form-feedback { margin: 0; font-size: .875rem; }
+.form-feedback:empty { display: none; }
+.form-feedback[data-state="error"] { color: #a33d2e; }
+.form-feedback[data-state="success"] { color: var(--forest); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.5rem; border: 0; border-radius: var(--radius); font-size: .9375rem; font-weight: 700; cursor: pointer; }
-.btn-primary { background: var(--coral); color: var(--forest); box-shadow: 0 1px 2px rgba(23, 61, 51, .15); }
-.btn-primary:hover { background: var(--coral-dark); }
-.btn-wide { width: 100%; }
 .auth-switch { margin: -.125rem 0 0; text-align: center; color: var(--forest-soft); font-size: .875rem; }
 
 .auth-visual { position: relative; min-height: 16rem; overflow: hidden; border-radius: var(--radius-lg); background: var(--forest); }
@@ -151,8 +60,6 @@ h1 { margin: 0; max-width: 28rem; font-size: clamp(1.875rem, 5vw, 3rem); line-he
 .visual-caption > p:last-child { max-width: 28rem; font-size: 1.125rem; font-weight: 700; }
 
 @media (min-width: 40rem) {
-  :root { --gutter: 2rem; }
-  .brand-sub { display: inline; }
   .auth-shell { width: calc(100% - 3rem); }
   .auth-card { padding: 2.5rem; }
   .auth-visual { min-height: 22rem; }

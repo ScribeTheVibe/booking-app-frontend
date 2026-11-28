@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Įranga ir data – Didelės akys kalnų kurortas</title>
   <meta name="description" content="Pasirinkite slidinėjimo įrangą, savaitgalio datą ir seansą Didelės akys kalnų kurorte.">
+  <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/attractions.css">
   <link rel="stylesheet" href="css/gear.css">
 </head>
@@ -18,7 +19,8 @@
         <span class="brand-sub">Kalnų kurortas</span>
       </a>
       <nav class="site-nav" aria-label="Pagrindinė naršymo juosta">
-        <a class="nav-link nav-hide-sm" href="login.html">Prisijungti</a>
+        <a class="nav-link nav-hide-sm" data-auth-login href="login.html">Prisijungti</a>
+        <a class="nav-link" data-auth-profile href="profile.html" hidden>Profilis</a>
       </nav>
     </div>
   </header>
@@ -30,7 +32,7 @@
       <div class="intro-row">
         <p class="lead">Pridėkite įrangos, pasirinkite savaitgalio datą ir jums tinkantį seansą.</p>
         <ol class="steps" aria-label="Rezervavimo žingsniai">
-          <li><a href="attractions.html">1 Pramogos</a></li>
+          <li><a href="attractions.html">1 Bilietai</a></li>
           <li aria-current="step">2 Įranga ir data</li>
           <li>3 Rezervacija</li>
         </ol>
@@ -45,61 +47,8 @@
           <div class="panel-head"><span class="panel-num">01</span><h2 id="gear-title">Pasirinkite įrangą</h2></div>
           <p class="panel-sub">Galite atsinešti savo įrangą arba išsinuomoti ją papėdėje. Nuoma skaičiuojama už dieną.</p>
 
-          <ul class="gear-list" id="gear-list">
-            <li class="gear" data-id="ski-set" data-name="Slidžių komplektas" data-size="boot">
-              <div class="gear-head"><h3>Slidžių komplektas</h3><p class="gear-price" data-gear-price="ski-set"></p></div>
-              <p class="gear-desc">Slidės, batai ir lazdos</p>
-              <div class="gear-controls">
-                <select class="gear-size" name="ski-set-size" aria-label="Slidžių komplektas: batų dydis"></select>
-                <div class="stepper">
-                  <button type="button" data-step="-1" aria-label="Slidžių komplektas: mažiau">−</button>
-                  <input type="number" name="ski-set-qty" inputmode="numeric" min="0" max="10" value="0" aria-label="Slidžių komplekto kiekis">
-                  <button type="button" data-step="1" aria-label="Slidžių komplektas: daugiau">+</button>
-                </div>
-              </div>
-              <p class="gear-hint" role="alert">Pasirinkite dydį.</p>
-            </li>
-            <li class="gear" data-id="skis" data-name="Tik slidės" data-size="length">
-              <div class="gear-head"><h3>Tik slidės</h3><p class="gear-price" data-gear-price="skis"></p></div>
-              <p class="gear-desc">Slidės ir lazdos</p>
-              <div class="gear-controls">
-                <select class="gear-size" name="skis-size" aria-label="Tik slidės: ilgis"></select>
-                <div class="stepper">
-                  <button type="button" data-step="-1" aria-label="Slidės: mažiau">−</button>
-                  <input type="number" name="skis-qty" inputmode="numeric" min="0" max="10" value="0" aria-label="Slidžių kiekis">
-                  <button type="button" data-step="1" aria-label="Slidės: daugiau">+</button>
-                </div>
-              </div>
-              <p class="gear-hint" role="alert">Pasirinkite ilgį.</p>
-            </li>
-            <li class="gear" data-id="boots" data-name="Slidinėjimo batai" data-size="boot">
-              <div class="gear-head"><h3>Slidinėjimo batai</h3><p class="gear-price" data-gear-price="boots"></p></div>
-              <p class="gear-desc">Tik batai</p>
-              <div class="gear-controls">
-                <select class="gear-size" name="boots-size" aria-label="Slidinėjimo batai: dydis"></select>
-                <div class="stepper">
-                  <button type="button" data-step="-1" aria-label="Batai: mažiau">−</button>
-                  <input type="number" name="boots-qty" inputmode="numeric" min="0" max="10" value="0" aria-label="Batų kiekis">
-                  <button type="button" data-step="1" aria-label="Batai: daugiau">+</button>
-                </div>
-              </div>
-              <p class="gear-hint" role="alert">Pasirinkite dydį.</p>
-            </li>
-            <li class="gear" data-id="helmet" data-name="Šalmas" data-size="helmet">
-              <div class="gear-head"><h3>Šalmas</h3><p class="gear-price" data-gear-price="helmet"></p></div>
-              <p class="gear-desc">Rekomenduojamas kiekvienam slidininkui</p>
-              <div class="gear-controls">
-                <select class="gear-size" name="helmet-size" aria-label="Šalmas: dydis"></select>
-                <div class="stepper">
-                  <button type="button" data-step="-1" aria-label="Šalmas: mažiau">−</button>
-                  <input type="number" name="helmet-qty" inputmode="numeric" min="0" max="10" value="0" aria-label="Šalmų kiekis">
-                  <button type="button" data-step="1" aria-label="Šalmas: daugiau">+</button>
-                </div>
-              </div>
-              <p class="gear-hint" role="alert">Pasirinkite dydį.</p>
-            </li>
-          </ul>
-          <p class="panel-note">Jei žmonėms reikia skirtingų dydžių, darbuotojai juos pritaikys papėdėje.</p>
+          <p class="resource-status" id="resource-status" role="status" aria-live="polite">Įkeliama įranga…</p>
+          <ul class="gear-list" id="gear-list" aria-label="Įranga" aria-busy="true"></ul>
         </section>
 
         <div class="panel-row">
@@ -116,6 +65,7 @@
               </div>
             </div>
 
+            <p class="availability-status" id="availability-status" role="status" aria-live="polite"></p>
             <div class="cal-dow" aria-hidden="true"><span>Penktadienis</span><span>Šeštadienis</span><span>Sekmadienis</span></div>
             <fieldset class="cal-grid" id="cal-grid">
               <legend class="sr-only">Savaitgalio datos</legend>
@@ -125,42 +75,23 @@
           <!-- 3. Session -->
           <section class="panel" aria-labelledby="time-title">
             <div class="panel-head"><span class="panel-num">03</span><h2 id="time-title">Pasirinkite laiką</h2></div>
-            <p class="panel-sub" id="time-sub">Pirmiausia pasirinkite datą · suaugusiųjų kainos</p>
+            <p class="panel-sub" id="time-sub">Pirmiausia pasirinkite datą ir patikrinkite laisvus seansus.</p>
 
             <fieldset class="sessions" id="sessions">
               <legend class="sr-only">Seansas</legend>
             </fieldset>
-            <p class="panel-note">Įrangos nuoma skaičiuojama už dieną. Seanso kaina taikoma vienam asmeniui.</p>
+            <p class="panel-note">Įrangos nuoma skaičiuojama už dieną. Prieinamumo kaina apima visą pasirinktą rezervaciją.</p>
           </section>
         </div>
 
-        <section class="panel customer-panel" aria-labelledby="customer-title">
-          <div class="panel-head"><span class="panel-num">04</span><h2 id="customer-title">Jūsų kontaktiniai duomenys</h2></div>
-          <p class="panel-sub">Įveskite duomenis, kurie bus pateikti rezervacijos patvirtinime.</p>
-          <div class="customer-fields">
-            <div class="field">
-              <label for="customer-name">Vardas ir pavardė</label>
-              <input id="customer-name" name="customer-name" type="text" autocomplete="name" required>
-            </div>
-            <div class="field">
-              <label for="customer-email">El. paštas</label>
-              <input id="customer-email" name="customer-email" type="email" autocomplete="email" required>
-            </div>
-            <div class="field">
-              <label for="customer-phone">Telefono numeris</label>
-              <input id="customer-phone" name="customer-phone" type="tel" autocomplete="tel" required>
-            </div>
-          </div>
-        </section>
-
-        <a class="back-link" href="attractions.html"><span aria-hidden="true">←</span> Atgal į pramogas</a>
+        <a class="back-link" href="attractions.html"><span aria-hidden="true">←</span> Atgal į bilietus</a>
 
         <div class="summary" role="region" aria-label="Pasirinkimo santrauka">
           <div aria-live="polite" aria-atomic="true" id="summary-status">
             <p class="summary-title" id="sum-title">Pasirinkite datą</p>
             <p class="summary-detail" id="sum-detail">Įranga nepasirinkta</p>
           </div>
-          <button class="btn btn-primary btn-lg" id="sum-submit" type="submit" disabled>Tęsti į rezervacija <span aria-hidden="true">→</span></button>
+          <button class="btn btn-primary btn-lg" id="sum-submit" type="submit" disabled>Tęsti į rezervacijos peržiūrą <span aria-hidden="true">→</span></button>
         </div>
         <p class="sr-only" id="submit-status" role="status"></p>
       </div>
@@ -185,7 +116,9 @@
   <noscript>
     <p class="container noscript">Šiam puslapiui reikalingas „JavaScript“, kad būtų galima pasirinkti datą ir įrangą.</p>
   </noscript>
-  <script src="js/mockBookingService.js"></script>
-  <script src="js/gear.js"></script>
+  <script src="js/bookingApi.js?v=20261128-2"></script>
+  <script src="js/resourceSelections.js?v=20261128-2"></script>
+  <script src="js/gear.js?v=20261128-2"></script>
+  <script src="js/auth-nav.js?v=20261128-2"></script>
 </body>
 </html>

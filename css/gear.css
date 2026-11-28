@@ -12,6 +12,8 @@
 .stack .summary { grid-area: auto; }   /* attractions.css names this grid area; here it would create a stray column */
 .steps a:hover { text-decoration: underline; }
 .noscript { margin-block: var(--space-4); padding: var(--space-4); background: #fff4ed; border: 1px solid #e4b09c; border-radius: var(--radius); }
+.availability-status { min-height: 1.5em; margin-top: var(--space-3); font-size: 0.875rem; color: var(--forest-soft); }
+.availability-status a { color: var(--forest); font-weight: 600; text-decoration: underline; }
 
 /* ---------- Layout ---------- */
 .stack { display: grid; gap: var(--space-4); margin-bottom: var(--space-7); }
@@ -51,20 +53,8 @@
 .gear-price { font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
 .gear-desc { font-size: 0.875rem; color: var(--forest-soft); }
 
-.gear-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); margin-top: var(--space-2); }
-
-.gear-size {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0 var(--space-3);
-  font: inherit;
-  font-size: 1rem;                  /* 16px prevents iOS zoom */
-  color: var(--forest);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-}
-.gear-size:focus { border-color: var(--forest); box-shadow: 0 0 0 3px rgba(23, 61, 51, 0.12); }
+.gear-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-top: var(--space-2); }
+.gear-controls > label { font-size: 0.8125rem; font-weight: 600; }
 
 .stepper {
   display: grid;
@@ -98,14 +88,10 @@
 .stepper input::-webkit-outer-spin-button,
 .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-.gear-hint { display: none; font-size: 0.875rem; font-weight: 600; color: #a8452a; }
-.gear.needs-size .gear-hint { display: block; }
-.gear.needs-size .gear-size { border-color: #a8452a; }
-.gear-size option { color: var(--forest); }
 .stepper button:disabled { color: #9aa69f; cursor: not-allowed; }
 .stepper button:focus-visible { position: relative; z-index: 1; }
 
-/* ---------- Calendar (Sat + Sun only) ---------- */
+/* ---------- Calendar ---------- */
 .cal-head { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-5); }
 .cal-title { font-size: 1.125rem; font-weight: 700; }
 .cal-nav { display: flex; gap: var(--space-2); }
@@ -173,23 +159,6 @@
 .session:has(input:checked) { background: var(--forest); border-color: var(--forest); color: #fff; }
 .session:has(input:checked) small { color: #c9d6d0; }
 
-/* ---------- Customer details ---------- */
-.customer-fields { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
-.customer-fields .field { display: grid; gap: var(--space-2); }
-.customer-fields label { font-size: 0.8125rem; font-weight: 600; }
-.customer-fields input {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0 var(--space-3);
-  color: var(--forest);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  font: inherit;
-  font-size: 1rem;
-}
-.customer-fields input:focus { border-color: var(--forest); box-shadow: 0 0 0 3px rgba(23, 61, 51, 0.12); }
-
 /* ---------- Back link ---------- */
 .back-link { justify-self: start; padding: var(--space-2) 0; font-size: 0.9375rem; font-weight: 600; }
 .back-link:hover { text-decoration: underline; }
@@ -198,8 +167,6 @@
 @media (min-width: 40em) {
   .panel { padding: var(--space-5); }
   .gear-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .customer-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .customer-fields .field:first-child { grid-column: 1 / -1; }
 }
 @media (min-width: 64em) {
   .panel-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-5); }
@@ -210,4 +177,3 @@
 .gear-price, .session-price, .summary-detail { font-variant-numeric: tabular-nums; }
 .stack { padding-bottom: var(--space-4); }
 .gear:hover { border-color: var(--forest); }
-.gear-size:disabled { opacity: 0.6; }

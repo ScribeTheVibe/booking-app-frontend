@@ -1,29 +1,39 @@
 (function () {
   "use strict";
 
-  var bookingWindow = window.mockBookingService.getBookingWindow();
-  var SEASON_START = new Date(Number(bookingWindow.start.slice(0, 4)), Number(bookingWindow.start.slice(5, 7)) - 1, Number(bookingWindow.start.slice(8, 10)));
-  var SEASON_END = new Date(Number(bookingWindow.end.slice(0, 4)), Number(bookingWindow.end.slice(5, 7)) - 1, Number(bookingWindow.end.slice(8, 10)));
   var today = new Date();
   today.setHours(0, 0, 0, 0);
-  var first = SEASON_START > today ? SEASON_START : today;
-  var minView = new Date(first.getFullYear(), first.getMonth(), 1);
-  var maxView = new Date(SEASON_END.getFullYear(), SEASON_END.getMonth(), 1);
-  var savedSelection = window.mockBookingService.getSelection() || {};
+  var minView = new Date(today.getFullYear(), today.getMonth(), 1);
+  var BOOKING_SELECTION_KEY = "dideles-akys-booking-selection";
+
+  function readSavedSelection() {
+    var value = sessionStorage.getItem(BOOKING_SELECTION_KEY);
+    if (!value) return {};
+    try {
+      var selection = JSON.parse(value);
+      return selection && typeof selection === "object" && !Array.isArray(selection)
+        ? selection
+        : {};
+    } catch (error) {
+      console.error("Could not read the saved booking selection.", error);
+      sessionStorage.removeItem(BOOKING_SELECTION_KEY);
+      return {};
+    }
+  }
+
+  var savedSelection = readSavedSelection();
   var state = {
     date: savedSelection.date || null,
     view: savedSelection.date
       ? new Date(Number(savedSelection.date.slice(0, 4)), Number(savedSelection.date.slice(5, 7)) - 1, 1)
-      : new Date(minView)
+      : new Date(minView),
+    slotId: savedSelection.slotId || "",
+    availability: [],
+    loading: false,
+    requestId: 0
   };
-  var slots = window.mockBookingService.getSlots();
-  var gearCatalog = window.mockBookingService.getGearCatalog();
-  var attractions = [];
-  try {
-    attractions = JSON.parse(sessionStorage.getItem("dideles-akys-attractions") || "[]");
-  } catch (error) {
-    attractions = [];
-  }
+  var ticketResources = [];
+  var gearResources = [];
 
   var fmtMonth = new Intl.DateTimeFormat("lt-LT", { year: "numeric", month: "long" });
   var fmtWeekday = new Intl.DateTimeFormat("lt-LT", { weekday: "long" });
@@ -32,95 +42,329 @@
   var title = document.getElementById("cal-title");
   var prev = document.getElementById("cal-prev");
   var next = document.getElementById("cal-next");
+  var availabilityStatus = document.getElementById("availability-status");
   var timeSub = document.getElementById("time-sub");
   var sumTitle = document.getElementById("sum-title");
   var sumDetail = document.getElementById("sum-detail");
   var submit = document.getElementById("sum-submit");
   var form = document.getElementById("booking-form");
-  var gearItems = Array.prototype.slice.call(document.querySelectorAll(".gear"));
-  var customerName = document.getElementById("customer-name");
-  var customerEmail = document.getElementById("customer-email");
-  var customerPhone = document.getElementById("customer-phone");
+  var gearList = document.getElementById("gear-list");
+  var resourceStatus = document.getElementById("resource-status");
+  var gearItems = [];
+  var submitStatus = document.getElementById("submit-status");
+  var sessionList = document.getElementById("sessions");
+  var SESSION_DEFINITIONS = {
+    FULL_DAY: { id: "full-day", label: "Visa diena", start: "09:00", end: "17:00" },
+    MORNING: { id: "morning", label: "Rytas", start: "09:00", end: "13:00" },
+    EVENING: { id: "evening", label: "Vakaras", start: "13:00", end: "17:00" }
+  };
+  var SESSION_ORDER = ["FULL_DAY", "MORNING", "EVENING"];
+  var availabilityTimer = null;
 
   function pad(number) { return number < 10 ? "0" + number : String(number); }
   function iso(date) { return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()); }
-  function isOpen(date) { return date >= first && window.mockBookingService.isDateBookable(iso(date)); }
   function eur(amount) { return new Intl.NumberFormat("lt-LT", { style: "currency", currency: "EUR" }).format(amount); }
   function cap(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
   function formatDate(date) { return cap(fmtWeekday.format(date)) + ", " + fmtDate.format(date); }
+  function sameMonth(left, right) {
+    return left.getFullYear() === right.getFullYear() && left.getMonth() === right.getMonth();
+  }
+
+  function rangeForView() {
+    var monthStart = new Date(state.view.getFullYear(), state.view.getMonth(), 1);
+    var monthEnd = new Date(state.view.getFullYear(), state.view.getMonth() + 1, 0);
+    var fromDate = sameMonth(state.view, today) ? today : monthStart;
+    return { fromDate: iso(fromDate), toDate: iso(monthEnd) };
+  }
+
+  function availabilityForDate(value) {
+    return state.availability.filter(function (entry) {
+      return entry.date === value;
+    });
+  }
+
+  function buildAvailabilityItems() {
+    var items = [];
+    var missing = [];
+    var ticketCount = 0;
+    var ticketQuantities = window.resourceSelections.getQuantities("TICKET");
+    var gearQuantities = window.resourceSelections.getQuantities("GEAR");
+
+    Object.keys(ticketQuantities).forEach(function (resourceId) {
+      var quantity = ticketQuantities[resourceId];
+      var resource = ticketResources.find(function (entry) {
+        return String(entry.id) === resourceId;
+      });
+      if (!resource) {
+        missing.push("bilieto ID " + resourceId);
+        return;
+      }
+      ticketCount += quantity;
+      items.push({ resourceId: resource.id, quantity: quantity });
+    });
+
+    Object.keys(gearQuantities).forEach(function (resourceId) {
+      var quantity = gearQuantities[resourceId];
+      var resource = gearResources.find(function (entry) {
+        return String(entry.id) === resourceId;
+      });
+      if (!resource) {
+        missing.push("įrangos ID " + resourceId);
+        return;
+      }
+      items.push({ resourceId: resource.id, quantity: quantity });
+    });
+
+    return {
+      items: items,
+      missing: missing,
+      hasTickets: ticketCount > 0,
+      ticketCount: ticketCount
+    };
+  }
 
   function renderSlots() {
-    var sessionList = document.getElementById("sessions");
-    slots.forEach(function (slot, index) {
+    sessionList.querySelectorAll("label.session, p.session-empty").forEach(function (element) {
+      element.remove();
+    });
+    if (!state.date) {
+      var noDate = document.createElement("p");
+      noDate.className = "panel-note session-empty";
+      noDate.textContent = "Pirmiausia pasirinkite datą.";
+      sessionList.appendChild(noDate);
+      return;
+    }
+
+    var entries = availabilityForDate(state.date);
+    var availableEntries = entries.filter(function (entry) { return entry.available; });
+    var preferred = availableEntries.find(function (entry) {
+      return SESSION_DEFINITIONS[entry.session].id === state.slotId;
+    });
+    var defaultEntry = preferred || availableEntries[0] || null;
+
+    SESSION_ORDER.forEach(function (sessionName) {
+      var entry = entries.find(function (item) { return item.session === sessionName; });
+      if (!entry) return;
+      var session = SESSION_DEFINITIONS[sessionName];
       var label = document.createElement("label");
       label.className = "session";
       var input = document.createElement("input");
       input.type = "radio";
       input.name = "session";
-      input.value = slot.id;
-      input.dataset.label = slot.label;
-      input.dataset.start = slot.start;
-      input.dataset.end = slot.end;
-      input.dataset.price = String(slot.pricePerPerson);
-      input.checked = savedSelection.slotId ? savedSelection.slotId === slot.id : index === 0;
+      input.value = session.id;
+      input.dataset.apiSession = sessionName;
+      input.dataset.label = session.label;
+      input.dataset.start = session.start;
+      input.dataset.end = session.end;
+      input.dataset.price = String(entry.totalPrice);
+      input.disabled = !entry.available;
+      input.checked = entry === defaultEntry;
 
       var details = document.createElement("span");
       var strong = document.createElement("strong");
-      strong.textContent = slot.label;
+      strong.textContent = session.label;
       var hours = document.createElement("small");
-      hours.textContent = slot.start + "–" + slot.end;
+      hours.textContent = session.start + "–" + session.end + (entry.available ? " · Laisva" : " · Vietų nėra");
       details.append(strong, hours);
 
       var price = document.createElement("span");
       price.className = "session-price";
-      price.textContent = eur(slot.pricePerPerson) + " / asm.";
+      price.textContent = eur(Number(entry.totalPrice));
       label.append(input, details, price);
       sessionList.appendChild(label);
     });
-  }
 
-  function sizeOptions(type) {
-    var options = [];
-    var index;
-    if (type === "boot") {
-      options.push(["", "Batų dydis…"]);
-      for (index = 35; index <= 47; index++) options.push(["EU " + index, "EU " + index]);
-    } else if (type === "length") {
-      options.push(["", "Slidžių ilgis…"]);
-      for (index = 100; index <= 190; index += 10) options.push([index + " cm", index + " cm"]);
-    } else {
-      options.push(["", "Dydis…"]);
-      ["XS", "S", "M", "L", "XL"].forEach(function (size) { options.push([size, size]); });
+    if (!entries.length) {
+      var noSessions = document.createElement("p");
+      noSessions.className = "panel-note session-empty";
+      noSessions.textContent = "Šiai datai seansų nėra.";
+      sessionList.appendChild(noSessions);
     }
-    return options;
+
+    var selected = sessionList.querySelector('input[name="session"]:checked');
+    state.slotId = selected ? selected.value : "";
   }
 
-  function restoreFormState() {
-    customerName.value = savedSelection.customer ? savedSelection.customer.name || "" : "";
-    customerEmail.value = savedSelection.customer ? savedSelection.customer.email || "" : "";
-    customerPhone.value = savedSelection.customer ? savedSelection.customer.phone || "" : "";
+  function setResourceStatus(message, retry) {
+    resourceStatus.replaceChildren(document.createTextNode(message));
+    if (retry) {
+      var button = document.createElement("button");
+      button.className = "btn btn-soft resource-retry";
+      button.type = "button";
+      button.textContent = "Bandyti dar kartą";
+      button.addEventListener("click", loadResources);
+      resourceStatus.append(" ", button);
+    }
+  }
 
-    gearItems.forEach(function (item) {
-      var savedGear = (savedSelection.equipment || []).find(function (entry) {
-        return entry.id === item.dataset.id;
-      });
-      var select = item.querySelector(".gear-size");
-      var quantity = item.querySelector('input[type="number"]');
-      sizeOptions(item.dataset.size).forEach(function (option) {
-        var element = document.createElement("option");
-        element.value = option[0];
-        element.textContent = option[1];
-        select.appendChild(element);
-      });
-      quantity.value = savedGear ? String(savedGear.quantity) : "0";
-      select.value = savedGear ? savedGear.size || "" : "";
+  function persistGearQuantity(resource, input) {
+    var quantity = input.value === "" ? 0 : Number(input.value);
+    if (!Number.isSafeInteger(quantity) || quantity < 0) {
+      input.setAttribute("aria-invalid", "true");
+      input.setCustomValidity("Kiekis turi būti neneigiamas sveikasis skaičius.");
+      update();
+      return false;
+    }
+    input.removeAttribute("aria-invalid");
+    input.setCustomValidity("");
+    window.resourceSelections.setQuantity("GEAR", resource.id, quantity);
+    var item = input.closest(".gear");
+    item.classList.toggle("is-active", quantity > 0);
+    item.querySelector('[data-step="-1"]').disabled = quantity === 0;
+    item.querySelector('[data-step="1"]').disabled = quantity === Number.MAX_SAFE_INTEGER;
+    update();
+    scheduleAvailabilityRefresh();
+    return true;
+  }
 
-      var catalogItem = gearCatalog.find(function (entry) { return entry.id === item.dataset.id; });
-      if (catalogItem) {
-        item.dataset.price = String(catalogItem.price);
-        item.querySelector("[data-gear-price]").textContent = eur(catalogItem.price) + " / dieną";
+  function renderGearResource(resource, quantity) {
+    var item = document.createElement("li");
+    item.className = "gear" + (quantity > 0 ? " is-active" : "");
+    item.dataset.id = String(resource.id);
+    item.dataset.name = resource.name;
+    item.dataset.price = String(resource.unitPrice);
+
+    var heading = document.createElement("div");
+    heading.className = "gear-head";
+    var name = document.createElement("h3");
+    name.textContent = resource.name;
+    var price = document.createElement("p");
+    price.className = "gear-price";
+    price.textContent = eur(resource.unitPrice) + " / vnt.";
+    heading.append(name, price);
+    item.appendChild(heading);
+
+    if (resource.description) {
+      var description = document.createElement("p");
+      description.className = "gear-desc";
+      description.textContent = resource.description;
+      item.appendChild(description);
+    }
+
+    var controls = document.createElement("div");
+    controls.className = "gear-controls";
+    var label = document.createElement("label");
+    label.htmlFor = "gear-quantity-" + resource.id;
+    label.textContent = "Kiekis";
+    var stepper = document.createElement("div");
+    stepper.className = "stepper";
+    var decrement = document.createElement("button");
+    decrement.type = "button";
+    decrement.dataset.step = "-1";
+    decrement.textContent = "−";
+    decrement.setAttribute("aria-label", resource.name + ": sumažinti kiekį");
+    decrement.disabled = quantity === 0;
+    var input = document.createElement("input");
+    input.className = "gear-quantity";
+    input.id = "gear-quantity-" + resource.id;
+    input.type = "number";
+    input.inputMode = "numeric";
+    input.min = "0";
+    input.step = "1";
+    input.value = String(quantity);
+    input.setAttribute("aria-label", resource.name + " kiekis");
+    var increment = document.createElement("button");
+    increment.type = "button";
+    increment.dataset.step = "1";
+    increment.textContent = "+";
+    increment.setAttribute("aria-label", resource.name + ": padidinti kiekį");
+    increment.disabled = quantity === Number.MAX_SAFE_INTEGER;
+    stepper.append(decrement, input, increment);
+    controls.append(label, stepper);
+    item.appendChild(controls);
+
+    input.addEventListener("input", function () {
+      persistGearQuantity(resource, input);
+    });
+    input.addEventListener("change", function () {
+      if (!persistGearQuantity(resource, input)) {
+        input.value = String(window.resourceSelections.getQuantities("GEAR")[String(resource.id)] || 0);
+        input.removeAttribute("aria-invalid");
+        input.setCustomValidity("");
+        update();
       }
     });
+    stepper.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-step]");
+      if (!button) return;
+      var current = Number.isSafeInteger(Number(input.value)) && Number(input.value) >= 0
+        ? Number(input.value)
+        : window.resourceSelections.getQuantities("GEAR")[String(resource.id)] || 0;
+      input.value = String(Math.max(0, current + Number(button.dataset.step)));
+      persistGearQuantity(resource, input);
+    });
+    return item;
+  }
+
+  function renderGearResources() {
+    var quantities = window.resourceSelections.getQuantities("GEAR");
+    gearList.replaceChildren();
+    gearItems = [];
+    gearResources.forEach(function (resource) {
+      var item = renderGearResource(resource, quantities[String(resource.id)] || 0);
+      gearList.appendChild(item);
+      gearItems.push(item);
+    });
+    gearList.removeAttribute("aria-busy");
+    if (!gearResources.length) {
+      setResourceStatus("Šiuo metu įrangos nėra.");
+    } else {
+      setResourceStatus("");
+    }
+  }
+
+  function validateResources(response) {
+    if (!Array.isArray(response)) {
+      throw new Error("Serveris grąžino netinkamą išteklių katalogo formatą.");
+    }
+    response.forEach(function (resource) {
+      if (!resource || typeof resource.id !== "number" ||
+          !Number.isSafeInteger(resource.id) || resource.id <= 0 ||
+          typeof resource.name !== "string" || !resource.name.trim() ||
+          (resource.description !== null && typeof resource.description !== "string") ||
+          (resource.type !== "TICKET" && resource.type !== "GEAR") ||
+          typeof resource.unitPrice !== "number" || !Number.isFinite(resource.unitPrice) ||
+          resource.unitPrice < 0 ||
+          typeof resource.totalCapacity !== "number" ||
+          !Number.isSafeInteger(resource.totalCapacity) || resource.totalCapacity < 0) {
+        throw new Error("Serveris grąžino netinkamą ištekliaus įrašą.");
+      }
+    });
+    return response;
+  }
+
+  async function loadResources() {
+    gearList.setAttribute("aria-busy", "true");
+    setResourceStatus("Įkeliama įranga…");
+    try {
+      var catalog = validateResources(await window.bookingApi.getResources());
+      ticketResources = catalog.filter(function (resource) { return resource.type === "TICKET"; });
+      gearResources = catalog.filter(function (resource) { return resource.type === "GEAR"; });
+      var removedSelections = window.resourceSelections.retain("TICKET",
+        ticketResources.map(function (resource) { return resource.id; }));
+      removedSelections += window.resourceSelections.retain("GEAR",
+        gearResources.map(function (resource) { return resource.id; }));
+      renderGearResources();
+      if (removedSelections) {
+        setResourceStatus(gearResources.length
+          ? "Kai kurie anksčiau pasirinkti ištekliai nebeaktyvūs ir buvo pašalinti."
+          : "Šiuo metu įrangos nėra. Anksčiau pasirinkti ištekliai nebeaktyvūs ir buvo pašalinti.");
+      }
+      refreshAvailability();
+    } catch (error) {
+      ticketResources = [];
+      gearResources = [];
+      gearItems = [];
+      gearList.replaceChildren();
+      gearList.removeAttribute("aria-busy");
+      setResourceStatus("Nepavyko įkelti įrangos: " + error.message, true);
+      state.availability = [];
+      state.loading = false;
+      showAvailabilityMessage("Pirmiausia įkelkite išteklių katalogą, kad galėtumėte patikrinti prieinamumą.");
+      renderCalendar();
+      renderSlots();
+      update();
+    }
   }
 
   function dayCell(date) {
@@ -130,11 +374,25 @@
       empty.setAttribute("aria-hidden", "true");
       return empty;
     }
-    if (!isOpen(date)) {
+    var dateValue = iso(date);
+    var dateAvailability = availabilityForDate(dateValue);
+    var availableSessions = dateAvailability.filter(function (entry) { return entry.available; });
+    if (dateValue < iso(today) || availableSessions.length === 0) {
       var closed = document.createElement("span");
       closed.className = "day is-closed";
-      closed.innerHTML = '<span class="day-num"></span><span class="day-sub">Uždaryta</span>';
-      closed.firstElementChild.textContent = String(date.getDate());
+      var closedNumber = document.createElement("span");
+      closedNumber.className = "day-num";
+      closedNumber.textContent = String(date.getDate());
+      var closedStatus = document.createElement("span");
+      closedStatus.className = "day-sub";
+      closedStatus.textContent = dateValue < iso(today)
+        ? "Praėjo"
+        : state.loading
+          ? "Tikrinama"
+          : dateAvailability.length
+            ? "Vietų nėra"
+            : "Nėra seansų";
+      closed.append(closedNumber, closedStatus);
       return closed;
     }
     var label = document.createElement("label");
@@ -142,7 +400,7 @@
     var input = document.createElement("input");
     input.type = "radio";
     input.name = "date";
-    input.value = iso(date);
+    input.value = dateValue;
     input.checked = state.date === input.value;
     input.setAttribute("aria-label", formatDate(date));
     var number = document.createElement("span");
@@ -150,7 +408,7 @@
     number.textContent = String(date.getDate());
     var status = document.createElement("span");
     status.className = "day-sub";
-    status.textContent = "Atvira";
+    status.textContent = availableSessions.length + " seans.";
     label.append(input, number, status);
     return label;
   }
@@ -180,142 +438,272 @@
     legend.textContent = "Penktadienio, šeštadienio ir sekmadienio datos";
     grid.appendChild(legend);
     rows.forEach(function (row) {
-      if (!(row.fri && isOpen(row.fri)) && !(row.sat && isOpen(row.sat)) && !(row.sun && isOpen(row.sun))) return;
       grid.append(dayCell(row.fri), dayCell(row.sat), dayCell(row.sun));
     });
 
     title.textContent = cap(fmtMonth.format(state.view));
     prev.disabled = state.view <= minView;
-    next.disabled = state.view >= maxView;
+    next.disabled = false;
+  }
+
+  function showAvailabilityMessage(message, needsLogin) {
+    availabilityStatus.replaceChildren(document.createTextNode(message));
+    if (needsLogin) {
+      var loginLink = document.createElement("a");
+      loginLink.href = "login.html";
+      loginLink.textContent = " Prisijunkite.";
+      availabilityStatus.appendChild(loginLink);
+    }
+  }
+
+  function validateAvailabilityResponse(response) {
+    if (!Array.isArray(response)) {
+      throw new Error("Serveris grąžino netinkamą prieinamumo formatą.");
+    }
+    response.forEach(function (entry) {
+      if (!entry || typeof entry.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date) ||
+          iso(new Date(entry.date + "T00:00:00")) !== entry.date ||
+          !Object.prototype.hasOwnProperty.call(SESSION_DEFINITIONS, entry.session) ||
+          typeof entry.available !== "boolean" ||
+          typeof entry.totalPrice !== "number" || !Number.isFinite(entry.totalPrice)) {
+        throw new Error("Serveris grąžino netinkamą prieinamumo įrašą.");
+      }
+    });
+    return response;
+  }
+
+  async function refreshAvailability() {
+    window.clearTimeout(availabilityTimer);
+    availabilityTimer = null;
+    var requestId = ++state.requestId;
+
+    var selection = buildAvailabilityItems();
+    state.availability = [];
+    if (selection.missing.length) {
+      state.loading = false;
+      state.date = null;
+      state.slotId = "";
+      showAvailabilityMessage("Kataloge nerasti šie pasirinkimai: " + selection.missing.join(", ") + ".");
+      renderCalendar();
+      renderSlots();
+      update();
+      return;
+    }
+    if (!selection.items.length || !selection.hasTickets) {
+      state.loading = false;
+      state.date = null;
+      state.slotId = "";
+      showAvailabilityMessage("Pasirinkite bent vieną pramogą ir nurodykite žmonių skaičių, kad patikrintumėte laisvas datas.");
+      renderCalendar();
+      renderSlots();
+      update();
+      return;
+    }
+    state.loading = true;
+    showAvailabilityMessage("Tikrinamas prieinamumas…");
+    renderCalendar();
+    renderSlots();
+    update();
+
+    var range = rangeForView();
+    try {
+      var response = await window.bookingApi.getAvailability({
+        items: selection.items,
+        fromDate: range.fromDate,
+        toDate: range.toDate
+      });
+      if (requestId !== state.requestId) return;
+      state.availability = validateAvailabilityResponse(response);
+      state.loading = false;
+
+      var selectedDateEntries = state.date ? availabilityForDate(state.date) : [];
+      if (state.date && !selectedDateEntries.some(function (entry) { return entry.available; })) {
+        state.date = null;
+        state.slotId = "";
+      } else if (state.date) {
+        var selectedEntry = selectedDateEntries.find(function (entry) {
+          return entry.available && SESSION_DEFINITIONS[entry.session].id === state.slotId;
+        });
+        if (!selectedEntry) {
+          var firstAvailable = selectedDateEntries.find(function (entry) { return entry.available; });
+          state.slotId = firstAvailable ? SESSION_DEFINITIONS[firstAvailable.session].id : "";
+        }
+      }
+
+      showAvailabilityMessage("Laisvų datų informacija atnaujinta iki " + range.toDate + ".");
+      renderCalendar();
+      renderSlots();
+      update();
+    } catch (error) {
+      if (requestId !== state.requestId) return;
+      state.availability = [];
+      state.loading = false;
+      state.date = null;
+      state.slotId = "";
+      showAvailabilityMessage(
+        error.status === 401 || error.status === 403
+          ? "Sesija baigėsi. Prisijunkite iš naujo, kad patikrintumėte datas."
+          : "Nepavyko patikrinti laisvų datų: " + error.message,
+        error.status === 401 || error.status === 403
+      );
+      renderCalendar();
+      renderSlots();
+      update();
+    }
+  }
+
+  function scheduleAvailabilityRefresh() {
+    window.clearTimeout(availabilityTimer);
+    state.requestId += 1;
+    state.availability = [];
+    state.date = null;
+    state.slotId = "";
+    state.loading = true;
+    showAvailabilityMessage("Tikrinamas prieinamumas…");
+    renderCalendar();
+    renderSlots();
+    update();
+    availabilityTimer = window.setTimeout(refreshAvailability, 300);
   }
 
   function readEquipment() {
     var lines = [];
-    var missingSizes = [];
     var total = 0;
     var equipment = [];
     gearItems.forEach(function (item) {
-      var quantity = Math.min(10, Math.max(0, parseInt(item.querySelector('input[type="number"]').value, 10) || 0));
-      var size = item.querySelector(".gear-size").value;
+      var quantity = window.resourceSelections.getQuantities("GEAR")[item.dataset.id] || 0;
       var price = Number(item.dataset.price);
-      var needsSize = quantity > 0 && !size;
       item.classList.toggle("is-active", quantity > 0);
-      item.classList.toggle("needs-size", needsSize);
       if (quantity > 0) {
         total += quantity * price;
         lines.push(item.dataset.name + " × " + quantity);
         equipment.push({
-          id: item.dataset.id,
+          id: Number(item.dataset.id),
           name: item.dataset.name,
           quantity: quantity,
-          priceEach: price,
-          size: size
+          priceEach: price
         });
       }
-      if (needsSize) missingSizes.push(item.dataset.name);
     });
-    return { lines: lines, missingSizes: missingSizes, total: total, equipment: equipment };
+    return { lines: lines, total: total, equipment: equipment };
   }
 
   function createSelection() {
     var checkedSlot = document.querySelector('#sessions input[name="session"]:checked');
+    var availabilityItems = buildAvailabilityItems();
+    var ticketQuantities = window.resourceSelections.getQuantities("TICKET");
+    var selectedTickets = ticketResources.filter(function (resource) {
+      return ticketQuantities[String(resource.id)] > 0;
+    }).map(function (resource) {
+      var quantity = ticketQuantities[String(resource.id)];
+      return {
+        id: resource.id,
+        resourceId: resource.id,
+        name: resource.name,
+        quantity: quantity
+      };
+    });
+    var selectedAvailability = checkedSlot && state.date
+      ? availabilityForDate(state.date).find(function (entry) {
+        return entry.session === checkedSlot.dataset.apiSession && entry.available;
+      })
+      : null;
+    var equipment = readEquipment();
     return {
       date: state.date,
       slotId: checkedSlot ? checkedSlot.value : "",
-      attractions: attractions,
-      equipment: readEquipment().equipment,
-      customer: {
-        name: customerName.value.trim(),
-        email: customerEmail.value.trim(),
-        phone: customerPhone.value.trim()
-      }
+      session: checkedSlot ? checkedSlot.dataset.apiSession : "",
+      sessionLabel: checkedSlot ? checkedSlot.dataset.label : "",
+      startTime: checkedSlot ? checkedSlot.dataset.start : "",
+      endTime: checkedSlot ? checkedSlot.dataset.end : "",
+      numberOfPeople: availabilityItems.ticketCount,
+      items: availabilityItems.items,
+      ticketItems: selectedTickets,
+      gearItems: equipment.equipment,
+      estimatedTotal: selectedAvailability ? Number(selectedAvailability.totalPrice) : null
     };
   }
 
   function update() {
     var equipment = readEquipment();
+    var availabilityItems = buildAvailabilityItems();
     var selectedSlot = document.querySelector('#sessions input[name="session"]:checked');
+    var selectedAvailability = selectedSlot && state.date
+      ? availabilityForDate(state.date).find(function (entry) {
+        return entry.session === selectedSlot.dataset.apiSession && entry.available;
+      })
+      : null;
+    state.slotId = selectedSlot ? selectedSlot.value : "";
     var date = state.date ? new Date(Number(state.date.slice(0, 4)), Number(state.date.slice(5, 7)) - 1, Number(state.date.slice(8, 10))) : null;
-    var partySize = attractions.reduce(function (total, attraction) {
-      return total + (Number(attraction.adults) || 0) + (Number(attraction.children) || 0);
-    }, 0);
-    var fieldsValid = customerName.value.trim() && customerEmail.validity.valid &&
-      customerEmail.value.trim() && customerPhone.value.trim();
+    var partySize = availabilityItems.ticketCount;
 
     timeSub.textContent = date
-      ? formatDate(date) + " · kainos vienam asmeniui"
-      : "Pirmiausia pasirinkite datą · kainos vienam asmeniui";
+      ? formatDate(date) + " · pasirinkto seanso prieinamumas"
+      : "Pirmiausia pasirinkite datą ir patikrinkite laisvus seansus.";
     sumTitle.textContent = date && selectedSlot
       ? formatDate(date) + " · " + selectedSlot.dataset.label + " " + selectedSlot.dataset.start + "–" + selectedSlot.dataset.end
       : "Pasirinkite datą ir laiką";
-    sumDetail.textContent = equipment.missingSizes.length
-      ? "Pasirinkite dydį: " + equipment.missingSizes.join(", ")
-      : (partySize ? partySize + " asm. · " : "Nenurodytas žmonių skaičius · ") +
-        (equipment.lines.length ? "Įranga: " + equipment.lines.join(", ") + " · " + eur(equipment.total) : "Įranga nepasirinkta");
+    var summaryParts = [partySize + " asm."];
+    if (equipment.lines.length) summaryParts.push("Įranga: " + equipment.lines.join(", "));
+    if (selectedAvailability) {
+      summaryParts.push("Iš viso: " + eur(Number(selectedAvailability.totalPrice)));
+    }
+    sumDetail.textContent = summaryParts.join(" · ");
 
     gearItems.forEach(function (item) {
-      var quantity = item.querySelector('input[type="number"]');
-      var value = parseInt(quantity.value, 10) || 0;
-      item.querySelector('[data-step="-1"]').disabled = value <= 0;
-      item.querySelector('[data-step="1"]').disabled = value >= 10;
+      var quantity = window.resourceSelections.getQuantities("GEAR")[item.dataset.id] || 0;
+      item.querySelector('[data-step="-1"]').disabled = quantity <= 0;
+      item.querySelector('[data-step="1"]').disabled = quantity >= Number.MAX_SAFE_INTEGER;
     });
 
-    submit.disabled = !(date && selectedSlot && partySize > 0 && fieldsValid && !equipment.missingSizes.length);
-    window.mockBookingService.saveSelection(createSelection());
+    var invalidQuantity = gearList.querySelector('[aria-invalid="true"]');
+    submit.disabled = !(date && selectedSlot && selectedAvailability && partySize > 0 &&
+      !state.loading && !invalidQuantity);
   }
 
   prev.addEventListener("click", function () {
     state.view = new Date(state.view.getFullYear(), state.view.getMonth() - 1, 1);
+    state.date = null;
+    state.slotId = "";
     renderCalendar();
+    renderSlots();
+    update();
+    refreshAvailability();
   });
   next.addEventListener("click", function () {
     state.view = new Date(state.view.getFullYear(), state.view.getMonth() + 1, 1);
+    state.date = null;
+    state.slotId = "";
     renderCalendar();
+    renderSlots();
+    update();
+    refreshAvailability();
   });
   grid.addEventListener("change", function (event) {
     if (event.target.name === "date") {
       state.date = event.target.value;
+      state.slotId = "";
+      renderSlots();
       update();
     }
   });
 
-  gearItems.forEach(function (item) {
-    var quantity = item.querySelector('input[type="number"]');
-    item.querySelectorAll("[data-step]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        var value = (parseInt(quantity.value, 10) || 0) + parseInt(button.dataset.step, 10);
-        quantity.value = String(Math.min(10, Math.max(0, value)));
-        update();
-      });
-    });
-    quantity.addEventListener("input", update);
-    quantity.addEventListener("blur", function () {
-      if (quantity.value === "") quantity.value = "0";
-      update();
-    });
-    item.querySelector(".gear-size").addEventListener("change", update);
-  });
-
-  document.getElementById("sessions").addEventListener("change", update);
-  [customerName, customerEmail, customerPhone].forEach(function (field) {
-    field.addEventListener("input", update);
-  });
+  sessionList.addEventListener("change", update);
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (submit.disabled) return;
     try {
-      window.mockBookingService.createDraft(createSelection());
+      sessionStorage.setItem(BOOKING_SELECTION_KEY, JSON.stringify(createSelection()));
     } catch (error) {
-      document.getElementById("submit-status").textContent = error.code === "ALREADY_CONFIRMED"
-        ? "Ši rezervacija jau patvirtinta ir negali būti pateikta dar kartą."
-        : "Nepavyko išsaugoti rezervacijos projekto. Bandykite dar kartą.";
+      console.error("Could not save the booking selection.", error);
+      submitStatus.textContent = "Nepavyko išsaugoti pasirinkimo. Patikrinkite naršyklės saugyklą ir bandykite dar kartą.";
       return;
     }
     window.location.href = "confirmation.html";
   });
 
   renderSlots();
-  restoreFormState();
   renderCalendar();
   update();
+  loadResources();
 })();

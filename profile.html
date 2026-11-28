@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profilis – Didelės akys kalnų kurortas</title>
+  <meta name="description" content="Peržiūrėkite savo Didelės akys kalnų kurorto rezervacijas.">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Pereiti prie turinio</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Didelės akys kalnų kurortas, pradžia">
+        <span class="brand-name">Didelės akys</span>
+        <span class="brand-sub">Kalnų kurortas</span>
+      </a>
+      <nav class="site-nav" aria-label="Paskyros naršymas">
+        <button class="btn btn-soft" id="logout-button" type="button">Atsijungti</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container profile-main">
+    <section class="profile-heading" aria-labelledby="profile-title">
+      <div class="profile-avatar" id="profile-avatar" aria-hidden="true">D</div>
+      <div>
+        <p class="eyebrow">Mano paskyra</p>
+        <h1 id="profile-title">Sveiki, <span id="profile-name">keliautojai</span></h1>
+        <p class="profile-email" id="profile-email"></p>
+      </div>
+    </section>
+
+    <section class="profile-bookings" aria-labelledby="bookings-title">
+      <div class="profile-section-head">
+        <div>
+          <p class="eyebrow">Rezervacijos</p>
+          <h2 id="bookings-title">Jūsų apsilankymai</h2>
+        </div>
+        <a class="btn btn-soft" href="attractions.html">+ Nauja rezervacija</a>
+      </div>
+
+      <div id="bookings-list" class="bookings-list" aria-live="polite"></div>
+      <p id="profile-status" class="profile-status" role="status" aria-live="polite"></p>
+
+      <section id="bookings-empty" class="profile-empty" hidden>
+        <p class="eyebrow">Kol kas tuščia</p>
+        <h3>Nėra patvirtintų rezervacijų</h3>
+        <p>Pasirinkite pramogas, datą ir įrangą, kad susikurtumėte pirmą kalnų dieną.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand"><p class="brand-name">Didelės akys</p></div>
+      <nav class="footer-nav" aria-label="Apatinė naršymo juosta">
+        <a href="mailto:info@didelesakys.lt">Kontaktai</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="footer-legal"><p>© 2026 Didelės akys kalnų kurortas</p></div>
+    </div>
+  </footer>
+
+  <script src="js/bookingApi.js?v=20261128-2"></script>
+  <script src="js/profile.js?v=20261128-2"></script>
+  <script src="js/auth-nav.js?v=20261128-2"></script>
+</body>
+</html>

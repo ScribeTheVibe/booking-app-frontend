@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prisijungti – Didelės akys kalnų kurortas</title>
   <meta name="description" content="Prisijunkite prie Didelės akys kalnų kurorto paskyros.">
+  <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
@@ -18,6 +19,7 @@
       </a>
       <nav class="site-nav" aria-label="Paskyros naršymas">
         <a class="nav-link" href="register.html">Susikurti paskyrą</a>
+        <a class="nav-link" data-auth-profile href="profile.html" hidden>Profilis</a>
       </nav>
     </div>
   </header>
@@ -30,7 +32,7 @@
         <p class="lead">Tvarkykite rezervacijas, peržiūrėkite kelionių planus ir greičiau įsikeliuokite į kalnus.</p>
       </div>
 
-      <form class="auth-form" action="#" method="post">
+      <form class="auth-form" id="login-form" action="#" method="post">
         <div class="field">
           <label for="login-email">El. paštas</label>
           <input id="login-email" name="email" type="email" autocomplete="email" placeholder="vardas@example.com" required>
@@ -48,9 +50,11 @@
         </div>
 
         <label class="check-row">
-          <input type="checkbox" name="remember">
+          <input id="login-remember" type="checkbox" name="remember">
           <span>Prisiminti mane</span>
         </label>
+
+        <p class="form-feedback" id="login-feedback" role="alert" aria-live="polite"></p>
 
         <button class="btn btn-primary btn-wide" type="submit">Prisijungti <span aria-hidden="true">→</span></button>
         <p class="auth-switch">Dar neturite paskyros? <a href="register.html">Susikurti paskyrą</a></p>
@@ -66,6 +70,8 @@
     </aside>
   </main>
 
-  <script src="js/auth.js"></script>
+  <script src="js/bookingApi.js?v=20261128-2"></script>
+  <script src="js/auth.js?v=20261128-2"></script>
+  <script src="js/auth-nav.js?v=20261128-2"></script>
 </body>
 </html>

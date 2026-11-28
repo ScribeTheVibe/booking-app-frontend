@@ -1,6 +1,4 @@
 /* Confirmation page additions; shared site layout and controls come from attractions.css. */
-[hidden] { display: none !important; }
-
 .confirmation-layout {
   display: grid;
   gap: var(--space-4);
@@ -61,8 +59,6 @@
 .grand-total dt { color: var(--forest); }
 
 .confirmation-side { display: grid; align-content: start; gap: var(--space-5); }
-.customer-summary { gap: var(--space-2); }
-.customer-summary > div { padding-bottom: var(--space-2); }
 .policy {
   padding: var(--space-4);
   background: var(--sage);
@@ -95,54 +91,6 @@
 .success-panel h2 { color: var(--forest); }
 .success-panel p:last-child { color: var(--forest-soft); }
 .success-panel strong { color: var(--forest); font-variant-numeric: tabular-nums; }
-
-.mock-controls { margin: 0 0 var(--space-7); color: var(--forest-soft); font-size: .8125rem; }
-.mock-controls summary { cursor: pointer; }
-.mock-controls__body { display: grid; justify-items: start; gap: var(--space-3); margin-top: var(--space-3); padding: var(--space-4); background: var(--sage); border-radius: var(--radius); }
-.mock-controls__body > label:not(.terms-row) { font-weight: 600; }
-.mock-controls select,
-.login-dialog input {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--forest);
-  font: inherit;
-  font-size: 1rem;
-}
-
-.login-dialog {
-  width: min(100% - 2rem, 28rem);
-  max-height: min(90vh, 44rem);
-  padding: var(--space-5);
-  color: var(--forest);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-.login-dialog::backdrop { background: rgba(15, 43, 36, .55); }
-.login-dialog form { display: grid; gap: var(--space-4); }
-.login-dialog h2 { margin: 0; font-size: 1.5rem; }
-.login-dialog .eyebrow,
-.login-dialog .muted { margin: 0; }
-.login-dialog .field { display: grid; gap: var(--space-2); }
-.login-dialog .field label { font-size: .8125rem; font-weight: 600; }
-.dialog-close {
-  justify-self: end;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-bottom: -2.75rem;
-  border: 0;
-  border-radius: 50%;
-  color: var(--forest);
-  background: var(--sage);
-  font-size: 1.5rem;
-  cursor: pointer;
-}
-.login-dialog .feedback { margin: 0; }
 
 @media (min-width: 40em) {
   .confirmation-layout .panel { padding: var(--space-5); }

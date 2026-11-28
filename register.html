@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Registracija – Didelės akys kalnų kurortas</title>
   <meta name="description" content="Susikurkite Didelės akys kalnų kurorto paskyrą.">
+  <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
@@ -18,6 +19,7 @@
       </a>
       <nav class="site-nav" aria-label="Paskyros naršymas">
         <a class="nav-link" href="login.html">Prisijungti</a>
+        <a class="nav-link" data-auth-profile href="profile.html" hidden>Profilis</a>
       </nav>
     </div>
   </header>
@@ -32,13 +34,23 @@
 
       <form class="auth-form" id="register-form" action="#" method="post">
         <div class="field">
-          <label for="register-name">Vardas ir pavardė</label>
-          <input id="register-name" name="name" type="text" autocomplete="name" placeholder="Vardas Pavardė" required>
+          <label for="register-first-name">Vardas</label>
+          <input id="register-first-name" name="firstName" type="text" autocomplete="given-name" placeholder="Vardas" maxlength="100" required>
+        </div>
+
+        <div class="field">
+          <label for="register-last-name">Pavardė</label>
+          <input id="register-last-name" name="lastName" type="text" autocomplete="family-name" placeholder="Pavardė" maxlength="100" required>
         </div>
 
         <div class="field">
           <label for="register-email">El. paštas</label>
           <input id="register-email" name="email" type="email" autocomplete="email" placeholder="vardas@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="register-phone">Telefono numeris</label>
+          <input id="register-phone" name="phone" type="tel" autocomplete="tel" placeholder="+37061234567" pattern="\+?[0-9]{7,15}" title="Įveskite 7–15 skaitmenų numerį, pasirinktinai su + pradžioje." required>
         </div>
 
         <div class="field">
@@ -57,6 +69,8 @@
           </div>
           <p class="form-error" id="password-error" role="alert"></p>
         </div>
+
+        <p class="form-feedback" id="register-feedback" role="status" aria-live="polite"></p>
 
         <label class="check-row">
           <input type="checkbox" name="terms" required>
@@ -77,6 +91,8 @@
     </aside>
   </main>
 
-  <script src="js/auth.js"></script>
+  <script src="js/bookingApi.js?v=20261128-2"></script>
+  <script src="js/auth.js?v=20261128-2"></script>
+  <script src="js/auth-nav.js?v=20261128-2"></script>
 </body>
 </html>
