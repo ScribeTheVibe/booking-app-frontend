@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Naujas išteklius – Didelės akys kalnų kurortas</title>
-  <meta name="description" content="Sukurkite naują bilietą arba įrangos išteklių.">
+  <title>Išteklių valdymas – Didelės akys kalnų kurortas</title>
+  <meta name="description" content="Kurti, redaguoti ir deaktyvuoti bilietų bei įrangos išteklius.">
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/profile.css">
-  <link rel="stylesheet" href="css/admin-resources.css?v=20261128-1">
+  <link rel="stylesheet" href="css/admin-resources.css?v=20261211-1">
 </head>
 <body>
   <a class="skip-link" href="#main">Pereiti prie turinio</a>
@@ -30,8 +30,18 @@
       <div class="profile-avatar" aria-hidden="true">A</div>
       <div>
         <p class="eyebrow">Administravimas</p>
-        <h1 id="admin-resource-title">Naujas išteklius</h1>
+        <h1 id="admin-resource-title">Išteklių valdymas</h1>
       </div>
+    </section>
+
+    <section class="admin-resource-panel" aria-labelledby="resource-list-title">
+      <div class="admin-resource-intro">
+        <p class="eyebrow">Esami ištekliai</p>
+        <h2 id="resource-list-title">Bilietai ir įranga</h2>
+        <p class="muted">Peržiūrėkite išteklius, keiskite jų informaciją arba sustabdykite jų siūlymą klientams.</p>
+      </div>
+      <p id="admin-resource-list-status" class="profile-status admin-resource-status" role="status" aria-live="polite"></p>
+      <ul id="admin-resource-list" class="admin-resource-list" aria-busy="true"></ul>
     </section>
 
     <section class="admin-resource-panel" aria-labelledby="create-resource-title">
@@ -76,6 +86,7 @@
         <p id="admin-resource-status" class="profile-status admin-resource-status" role="status" aria-live="polite"></p>
 
         <div class="admin-resource-actions">
+          <button class="btn btn-soft" id="cancel-resource-edit" type="button" hidden>Atšaukti redagavimą</button>
           <a class="btn btn-soft" href="admin-profile.html">Grįžti į rezervacijas</a>
           <button class="btn btn-primary" type="submit">Sukurti išteklių</button>
         </div>
@@ -94,8 +105,8 @@
     </div>
   </footer>
 
-  <script src="js/bookingApi.js?v=20261128-6"></script>
+  <script src="js/bookingApi.js?v=20261211-1"></script>
   <script src="js/auth-nav.js?v=20261128-3"></script>
-  <script src="js/admin-resources.js?v=20261128-1"></script>
+  <script src="js/admin-resources.js?v=20261211-1"></script>
 </body>
 </html>

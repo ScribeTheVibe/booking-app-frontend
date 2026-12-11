@@ -52,6 +52,22 @@
         body: JSON.stringify(resourceRequest)
       });
     },
+    getAdminResources: function () {
+      return request("/api/admin/resources?status=ALL");
+    },
+    updateAdminResource: function (resourceId, resourceRequest) {
+      return request("/api/admin/resources/" + encodeURIComponent(resourceId), {
+        method: "PUT",
+        body: JSON.stringify(resourceRequest)
+      });
+    },
+    setAdminResourceActive: function (resourceId, active) {
+      return request(
+        "/api/admin/resources/" + encodeURIComponent(resourceId) +
+          (active ? "/activate" : "/deactivate"),
+        { method: "POST" }
+      );
+    },
     getAvailability: function (availabilityRequest) {
       return request("/api/bookings/availability", {
         method: "POST",
