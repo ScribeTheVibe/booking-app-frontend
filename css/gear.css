@@ -59,16 +59,22 @@
 .stepper {
   display: grid;
   grid-template-columns: 2.75rem 3rem 2.75rem;
+  width: 8.5rem;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
 .stepper button {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
   border: 0;
   background: transparent;
   font: inherit;
   font-size: 1.25rem;
+  line-height: 1;
   color: var(--forest);
   cursor: pointer;
 }
